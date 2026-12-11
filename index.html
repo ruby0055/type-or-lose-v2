@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TYPE OR LOSE</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #131a26;
+      --panel-2: #1a2436;
+      --text: #eef3fb;
+      --muted: #8b9bb4;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --danger: #ef4444;
+      --warn: #f59e0b;
+      --border: rgba(255, 255, 255, 0.09);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Tahoma, sans-serif;
+      background: radial-gradient(circle at top, #152033 0%, var(--bg) 68%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 22px 14px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px 18px;
+    }
+
+    .title {
+      font-size: 1.5rem;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      color: var(--accent);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .btn-ghost {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-ghost.active {
+      background: var(--accent);
+      color: #061018;
+      border-color: transparent;
+    }
+
+    .btn-primary {
+      background: var(--accent-2);
+      color: #06150b;
+      padding: 12px 22px;
+      font-size: 1rem;
+    }
+
+    .btn-next {
+      background: var(--accent);
+      color: #061018;
+      padding: 12px 20px;
+      font-size: 0.96rem;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .stat {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .stat-val {
+      font-size: 1.4rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .arena {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .arena.shake {
+      animation: shakeIt 0.2s ease;
+    }
+
+    @keyframes shakeIt {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      background: var(--panel-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--accent-2), var(--accent), var(--warn), var(--danger));
+    }
+
+    .fast-box {
+      width: 100%;
+      max-width: 600px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .fast-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .fast-track {
+      width: 100%;
+      height: 6px;
+      background: var(--panel-2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .fast-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--accent-2);
+    }
+
+    .fast-fill.slow {
+      background: var(--warn);
+    }
+
+    .badge {
+      font-size: 0.82rem;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.14);
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .target-word {
+      font-size: clamp(1.5rem, 3.6vw, 2.45rem);
+      font-weight: 800;
+      text-align: center;
+      line-height: 1.5;
+      min-height: 70px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: var(--text);
+      padding: 0 12px;
+    }
+
+    .target-word.word-ok {
+      color: var(--accent-2);
+    }
+
+    .target-word.word-bad {
+      color: var(--danger);
+    }
+
+    .input-wrap {
+      width: 100%;
+      max-width: 600px;
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .type-box {
+      flex: 1;
+      min-width: 220px;
+      max-width: 480px;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 1.1rem;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .type-box:focus {
+      border-color: var(--accent);
+    }
+
+    .type-box.input-ok {
+      border-color: var(--accent-2);
+    }
+
+    .type-box.input-bad {
+      border-color: var(--danger);
+    }
+
+    .status-area {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-text {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .panel h3 {
+      font-size: 0.98rem;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+
+    .list li {
+      background: var(--panel-2);
+      padding: 8px 12px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .unlocked { border-inline-start: 4px solid var(--accent-2); }
+    .locked { opacity: 0.6; border-inline-start: 4px solid var(--muted); }
+
+    @media (max-width: 700px) {
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="title">TYPE OR LOSE</div>
+      <div class="controls">
+        <button type="button" class="btn-ghost active" data-mode="classic" id="bClassic">كلاسيكي</button>
+        <button type="button" class="btn-ghost" data-mode="hard" id="bHard">صعب</button>
+        <button type="button" class="btn-ghost" data-mode="sentence" id="bSentence">جمل</button>
+        <button type="button" class="btn-ghost" id="bLang">EN</button>
+        <button type="button" class="btn-ghost" id="bSound">الصوت: تشغيل</button>
+      </div>
+    </header>
+
+    <section class="stats">
+      <div class="stat">
+        <div class="stat-label" id="lScore">النقاط</div>
+        <div class="stat-val" id="vScore">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label" id="lWpm">السرعة (WPM)</div>
+        <div class="stat-val" id="vWpm">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label" id="lStreak">السلسلة</div>
+        <div class="stat-val" id="vStreak">0</div>
+      </div>
+      <div class="stat">
+        <div class="stat-label" id="lTime">الوقت</div>
+        <div class="stat-val" id="vTime">20.0s</div>
+      </div>
+    </section>
+
+    <section class="arena" id="arena">
+      <div class="bar-track">
+        <div class="bar-fill" id="timerBar"></div>
+      </div>
+
+      <div class="fast-box">
+        <div class="fast-meta">
+          <span id="fastText">انتقال تلقائي خلال أول 5.0 ثوانٍ</span>
+          <span id="fastNum">5.0s</span>
+        </div>
+        <div class="fast-track">
+          <div class="fast-fill" id="fastBar"></div>
+        </div>
+      </div>
+
+      <div class="badge" id="modeBadge">الطور الكلاسيكي · 20s</div>
+      <div class="target-word" id="targetWord">اضغط ابدأ للعب</div>
+
+      <div class="input-wrap">
+        <input
+          type="text"
+          id="typeBox"
+          class="type-box"
+          placeholder="اكتب هنا..."
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+          disabled
+        />
+        <button type="button" class="btn-next" id="nextBtn" style="display:none;">التالي</button>
+      </div>
+
+      <div class="status-area">
+        <div class="status-text" id="statusText">
+          لكل كلمة 20 ثانية: إذا كتبتها خلال 5 ثوانٍ تنتقل تلقائياً، وبعدها يظهر زر التالي لتنتقل بيدك.
+        </div>
+        <button type="button" class="btn-primary" id="startBtn">ابدأ اللعب</button>
+      </div>
+    </section>
+
+    <section class="grid-2">
+      <div class="panel">
+        <h3 id="hScores">أعلى النتائج (محلي)</h3>
+        <ul class="list" id="scoresList"></ul>
+      </div>
+      <div class="panel">
+        <h3 id="hAch">الإنجازات</h3>
+        <ul class="list" id="achList"></ul>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const TIME_LIMIT = 20.0;
+    const AUTO_WINDOW = 5.0;
+
+    const BANK = {
+      ar: {
+        classic: ["سرعة", "برق", "نجم", "قمر", "رياح", "ضوء", "هدف", "موجة", "أمل", "تحدي", "شعاع", "رحلة"],
+        hard: ["خوارزمية", "استمرارية", "مغامرة", "احترافية", "استجابة", "منافسة", "تركيزك", "تحديات"],
+        sentence: [
+          "السرعة مع الدقة تصنع الفارق",
+          "ابق هادئا عندما يقترب الوقت من النهاية",
+          "كل حرف صحيح يقربك من الصدارة"
+        ]
+      },
+      en: {
+        classic: ["spark", "comet", "orbit", "pulse", "rhythm", "cipher", "nebula", "falcon", "zenith", "ember"],
+        hard: ["algorithm", "chronometer", "labyrinth", "paradox", "quicksilver", "kaleidoscope"],
+        sentence: [
+          "Speed and accuracy win the race",
+          "Keep your eyes on the next word",
+          "Every keystroke brings you closer"
+        ]
+      }
+    };
+
+    const TEXT = {
+      ar: {
+        dir: "rtl",
+        langBtn: "EN",
+        classic: "كلاسيكي",
+        hard: "صعب",
+        sentence: "جمل",
+        modeName: { classic: "الطور الكلاسيكي", hard: "الطور الصعب", sentence: "طور الجمل" },
+        soundOn: "الصوت: تشغيل",
+        soundOff: "الصوت: إيقاف",
+        score: "النقاط",
+        wpm: "السرعة (WPM)",
+        streak: "السلسلة",
+        time: "الوقت",
+        fastActive: "انتقال تلقائي خلال أول 5.0 ثوانٍ",
+        fastManual: "تجاوزت 5 ثوانٍ — سيظهر زر التالي بعد الإتمام",
+        idleWord: "اضغط ابدأ للعب",
+        placeholder: "اكتب هنا...",
+        next: "التالي",
+        start: "ابدأ اللعب",
+        again: "العب مرة أخرى",
+        intro: "لكل كلمة 20 ثانية: إذا كتبتها خلال 5 ثوانٍ تنتقل تلقائياً، وبعدها يظهر زر التالي لتنتقل بيدك.",
+        waitNext: "تم الإتمام! اضغط التالي أو Enter للكلمة القادمة.",
+        over: (sc, wpm, st) => `انتهى الوقت! النقاط: ${sc} · السرعة: ${wpm} WPM · أفضل سلسلة: ${st}`,
+        scoresTitle: "أعلى النتائج (محلي)",
+        achTitle: "الإنجازات",
+        noScores: "لا توجد نتائج بعد",
+        unlocked: "مفتوح",
+        locked: "مغلق",
+        achs: [
+          { id: "w1", name: "الشرارة الأولى", desc: "أنهِ أول كلمة بنجاح" },
+          { id: "s5", name: "سلسلة 5", desc: "حقق سلسلة 5 كلمات متتالية" },
+          { id: "sc200", name: "200 نقطة", desc: "اجمع 200 نقطة أو أكثر" }
+        ]
+      },
+      en: {
+        dir: "ltr",
+        langBtn: "AR",
+        classic: "Classic",
+        hard: "Hard",
+        sentence: "Sentence",
+        modeName: { classic: "Classic Mode", hard: "Hard Mode", sentence: "Sentence Mode" },
+        soundOn: "Sound: ON",
+        soundOff: "Sound: OFF",
+        score: "Score",
+        wpm: "WPM",
+        streak: "Streak",
+        time: "Time",
+        fastActive: "Auto-advance within first 5.0s",
+        fastManual: "Past 5.0s — Next button appears on completion",
+        idleWord: "Press Start to Play",
+        placeholder: "Type here...",
+        next: "Next",
+        start: "Start Game",
+        again: "Play Again",
+        intro: "20s per word: finish within 5s for auto-advance, or click Next after 5s.",
+        waitNext: "Completed! Click Next or press Enter for the next word.",
+        over: (sc, wpm, st) => `Time's up! Score: ${sc} · WPM: ${wpm} · Best Streak: ${st}`,
+        scoresTitle: "Top Scores (Local)",
+        achTitle: "Achievements",
+        noScores: "No scores yet",
+        unlocked: "Unlocked",
+        locked: "Locked",
+        achs: [
+          { id: "w1", name: "First Spark", desc: "Complete your first word" },
+          { id: "s5", name: "Streak 5", desc: "Reach a 5-word streak" },
+          { id: "sc200", name: "200 Club", desc: "Score 200+ points in a game" }
+        ]
+      }
+    };
+
+    const CHECKS = {
+      w1: (s) => s.cleared >= 1,
+      s5: (s) => s.bestStreak >= 5,
+      sc200: (s) => s.score >= 200
+    };
+
+    const KEYS = {
+      scores: "tol_scores_clean_v2",
+      achs: "tol_achs_clean_v2"
+    };
+
+    const s = {
+      lang: "ar",
+      mode: "classic",
+      running: false,
+      waitingNext: false,
+      ended: false,
+      score: 0,
+      streak: 0,
+      bestStreak: 0,
+      cleared: 0,
+      chars: 0,
+      maxWpm: 0,
+      gameStart: 0,
+      wordStart: 0,
+      timeLeft: TIME_LIMIT,
+      word: "",
+      sound: true,
+      timerId: null
+    };
+
+    let ctx = null;
+    function beep(freq, type, dur) {
+      if (!s.sound) return;
+      try {
+        if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = type;
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(0.07, ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+        o.connect(g);
+        g.connect(ctx.destination);
+        o.start();
+        o.stop(ctx.currentTime + dur);
+      } catch (_) {}
+    }
+
+    const $ = (id) => document.getElementById(id);
+
+    function lockInputNoAuto(el) {
+      el.setAttribute("autocomplete", "off");
+      el.setAttribute("autocorrect", "off");
+      el.setAttribute("autocapitalize", "off");
+      el.setAttribute("spellcheck", "false");
+    }
+
+    function getWpm() {
+      if (!s.gameStart) return s.maxWpm;
+      const mins = Math.max((performance.now() - s.gameStart) / 60000, 1 / 60);
+      const wpm = Math.round((s.chars / 5) / mins);
+      if (wpm > s.maxWpm) s.maxWpm = wpm;
+      return wpm;
+    }
+
+    function drawWord(typed) {
+      const wordEl = $("targetWord");
+      const boxEl = $("typeBox");
+      wordEl.textContent = s.word;
+      wordEl.classList.remove("word-ok", "word-bad");
+      boxEl.classList.remove("input-ok", "input-bad");
+
+      if (!typed.length) return;
+      const matchesPrefix = s.word.startsWith(typed);
+      if (matchesPrefix) {
+        wordEl.classList.add("word-ok");
+        boxEl.classList.add("input-ok");
+      } else {
+        wordEl.classList.add("word-bad");
+        boxEl.classList.add("input-bad");
+      }
+    }
+
+    function updateBarsAndStats() {
+      const t = TEXT[s.lang];
+      $("vScore").textContent = s.score;
+      $("vStreak").textContent = s.streak;
+      $("vWpm").textContent = s.running ? getWpm() : s.maxWpm;
+      $("vTime").textContent = `${Math.max(0, s.timeLeft).toFixed(1)}s`;
+      $("timerBar").style.width = `${Math.max(0, Math.min(100, (s.timeLeft / TIME_LIMIT) * 100))}%`;
+
+      if (!s.running) {
+        $("fastText").textContent = t.fastActive;
+        $("fastNum").textContent = `${AUTO_WINDOW.toFixed(1)}s`;
+        $("fastBar").style.width = "100%";
+        $("fastBar").classList.remove("slow");
+        return;
+      }
+
+      const elapsed = (performance.now() - s.wordStart) / 1000;
+      const remFast = Math.max(0, AUTO_WINDOW - elapsed);
+      $("fastBar").style.width = `${(remFast / AUTO_WINDOW) * 100}%`;
+
+      if (remFast > 0) {
+        $("fastText").textContent = t.fastActive;
+        $("fastNum").textContent = `${remFast.toFixed(1)}s`;
+        $("fastBar").classList.remove("slow");
+      } else {
+        $("fastText").textContent = t.fastManual;
+        $("fastNum").textContent = "MANUAL";
+        $("fastBar").classList.add("slow");
+      }
+    }
+
+    function syncControls() {
+      const t = TEXT[s.lang];
+      $("modeBadge").textContent = `${t.modeName[s.mode]} · ${TIME_LIMIT}s`;
+      $("nextBtn").style.display = (s.running && s.waitingNext) ? "inline-block" : "none";
+
+      if (s.running && s.waitingNext) {
+        $("statusText").textContent = t.waitNext;
+        $("startBtn").style.display = "none";
+      } else if (s.running) {
+        $("statusText").textContent = "";
+        $("startBtn").style.display = "none";
+      } else {
+        $("startBtn").style.display = "inline-block";
+        $("startBtn").textContent = s.ended ? t.again : t.start;
+        if (!s.ended) $("statusText").textContent = t.intro;
+      }
+    }
+
+    function nextWord() {
+      const pool = BANK[s.lang][s.mode];
+      let candidate = pool[Math.floor(Math.random() * pool.length)];
+      if (candidate === s.word && pool.length > 1) {
+        candidate = pool[(pool.indexOf(candidate) + 1) % pool.length];
+      }
+      s.word = candidate;
+      s.waitingNext = false;
+      s.timeLeft = TIME_LIMIT;
+      s.wordStart = performance.now();
+
+      const box = $("typeBox");
+      box.disabled = false;
+      box.value = "";
+      lockInputNoAuto(box);
+      drawWord("");
+      syncControls();
+      updateBarsAndStats();
+    }
+
+    function readScores() {
+      try { return JSON.parse(localStorage.getItem(KEYS.scores)) || []; } catch (_) { return []; }
+    }
+
+    function addScore(entry) {
+      const list = readScores();
+      list.push(entry);
+      list.sort((a, b) => b.score - a.score);
+      localStorage.setItem(KEYS.scores, JSON.stringify(list.slice(0, 5)));
+      renderScores();
+    }
+
+    function renderScores() {
+      const t = TEXT[s.lang];
+      const list = readScores();
+      $("scoresList").innerHTML = list.length
+        ? list.map((x, i) => `<li><span>#${i + 1} · ${x.mode} (${x.wpm} WPM)</span><strong>${x.score}</strong></li>`).join("")
+        : `<li><span>${t.noScores}</span><span>—</span></li>`;
+    }
+
+    function readAchs() {
+      try { return JSON.parse(localStorage.getItem(KEYS.achs)) || []; } catch (_) { return []; }
+    }
+
+    function checkAchs() {
+      const set = new Set(readAchs());
+      let changed = false;
+      Object.entries(CHECKS).forEach(([id, fn]) => {
+        if (!set.has(id) && fn(s)) {
+          set.add(id);
+          changed = true;
+        }
+      });
+      if (changed) {
+        localStorage.setItem(KEYS.achs, JSON.stringify([...set]));
+        renderAchs();
+      }
+    }
+
+    function renderAchs() {
+      const t = TEXT[s.lang];
+      const set = new Set(readAchs());
+      $("achList").innerHTML = t.achs.map((a) => {
+        const open = set.has(a.id);
+        return `<li class="${open ? "unlocked" : "locked"}"><div><strong>${a.name}</strong><div style="font-size:0.78rem;color:var(--muted);">${a.desc}</div></div><span>${open ? t.unlocked : t.locked}</span></li>`;
+      }).join("");
+    }
+
+    function finishWord() {
+      s.cleared += 1;
+      s.streak += 1;
+      if (s.streak > s.bestStreak) s.bestStreak = s.streak;
+      s.chars += s.word.length;
+
+      const bonus = Math.round(s.timeLeft * 10);
+      const mult = 1 + Math.min(s.streak, 20) * 0.05;
+      s.score += Math.round((s.word.length * 10 + bonus) * mult);
+
+      beep(860, "triangle", 0.08);
+      checkAchs();
+
+      const spent = (performance.now() - s.wordStart) / 1000;
+      if (spent <= AUTO_WINDOW) {
+        nextWord();
+      } else {
+        s.waitingNext = true;
+        $("typeBox").disabled = true;
+        syncControls();
+        updateBarsAndStats();
+      }
+    }
+
+    function manualContinue() {
+      if (!s.running || !s.waitingNext) return;
+      nextWord();
+      $("typeBox").focus();
+    }
+
+    function endRound() {
+      clearInterval(s.timerId);
+      s.running = false;
+      s.waitingNext = false;
+      s.ended = true;
+      $("typeBox").disabled = true;
+      beep(140, "sawtooth", 0.25);
+
+      const t = TEXT[s.lang];
+      const finalWpm = getWpm();
+      checkAchs();
+      if (s.score > 0) {
+        addScore({ score: s.score, mode: t.modeName[s.mode], wpm: finalWpm });
+      }
+      $("statusText").textContent = t.over(s.score, finalWpm, s.bestStreak);
+      syncControls();
+      updateBarsAndStats();
+    }
+
+    function startRound() {
+      clearInterval(s.timerId);
+      s.running = true;
+      s.waitingNext = false;
+      s.ended = false;
+      s.score = 0;
+      s.streak = 0;
+      s.bestStreak = 0;
+      s.cleared = 0;
+      s.chars = 0;
+      s.maxWpm = 0;
+      s.gameStart = performance.now();
+
+      nextWord();
+      $("typeBox").focus();
+
+      let lastTick = performance.now();
+      s.timerId = setInterval(() => {
+        if (!s.running) return;
+        const now = performance.now();
+        const dt = (now - lastTick) / 1000;
+        lastTick = now;
+        s.timeLeft -= dt;
+        if (s.timeLeft <= 0) {
+          s.timeLeft = 0;
+          endRound();
+          return;
+        }
+        updateBarsAndStats();
+      }, 80);
+    }
+
+    function applyLang() {
+      const t = TEXT[s.lang];
+      document.documentElement.lang = s.lang;
+      document.documentElement.dir = t.dir;
+
+      $("bLang").textContent = t.langBtn;
+      $("bClassic").textContent = t.classic;
+      $("bHard").textContent = t.hard;
+      $("bSentence").textContent = t.sentence;
+      $("bSound").textContent = s.sound ? t.soundOn : t.soundOff;
+
+      $("lScore").textContent = t.score;
+      $("lWpm").textContent = t.wpm;
+      $("lStreak").textContent = t.streak;
+      $("lTime").textContent = t.time;
+
+      $("typeBox").placeholder = t.placeholder;
+      lockInputNoAuto($("typeBox"));
+      $("nextBtn").textContent = t.next;
+      $("hScores").textContent = t.scoresTitle;
+      $("hAch").textContent = t.achTitle;
+
+      if (!s.running && !s.ended) {
+        $("targetWord").textContent = t.idleWord;
+      }
+
+      syncControls();
+      renderScores();
+      renderAchs();
+      updateBarsAndStats();
+    }
+
+    $("typeBox").addEventListener("input", (e) => {
+      if (!s.running || s.waitingNext) return;
+      const val = e.target.value;
+      drawWord(val);
+
+      if (val.length > 0 && !s.word.startsWith(val)) {
+        beep(170, "sawtooth", 0.12);
+        $("arena").classList.remove("shake");
+        void $("arena").offsetWidth;
+        $("arena").classList.add("shake");
+      } else if (val.length > 0) {
+        beep(640, "sine", 0.05);
+      }
+
+      if (val === s.word) {
+        finishWord();
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && s.running && s.waitingNext) {
+        e.preventDefault();
+        manualContinue();
+      }
+    });
+
+    $("nextBtn").addEventListener("click", manualContinue);
+    $("startBtn").addEventListener("click", startRound);
+
+    document.querySelectorAll("[data-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("[data-mode]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        s.mode = btn.dataset.mode;
+        syncControls();
+        if (s.running) startRound();
+      });
+    });
+
+    $("bLang").addEventListener("click", () => {
+      s.lang = s.lang === "ar" ? "en" : "ar";
+      applyLang();
+      if (s.running) {
+        nextWord();
+        $("typeBox").focus();
+      }
+    });
+
+    $("bSound").addEventListener("click", () => {
+      s.sound = !s.sound;
+      applyLang();
+    });
+
+    applyLang();
+  </script>
+</body>
+</html>
